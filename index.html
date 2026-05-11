@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NexaSupport — Customer Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="logo">
+      <div class="logo-icon">🤖</div>
+      <div>
+        <div class="logo-name">Nexa<span>Support</span></div>
+        <div class="logo-tag">AI Customer Assistant</div>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <span class="online-dot"></span>
+      <span>System online · OpenRouter</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" id="msgCount">0</div>
+        <div class="stat-label">Msgs</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="sessionTime">0m</div>
+        <div class="stat-label">Session</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="intentCount">0</div>
+        <div class="stat-label">Intents</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Model</div>
+      <select class="model-select" id="modelSelect">
+        <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+        <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku</option>
+        <option value="openai/gpt-4o">GPT-4o</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+        <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+        <option value="mistralai/mistral-large">Mistral Large</option>
+        <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
+      </select>
+    </div>
+
+    <div>
+      <div class="section-title">Detected Intents</div>
+      <div class="intent-list" id="intentList">
+        <div class="intent-item" data-intent="greeting">
+          <span class="intent-dot" style="background:#4f6ef7"></span> Greeting
+        </div>
+        <div class="intent-item" data-intent="billing">
+          <span class="intent-dot" style="background:#f59e0b"></span> Billing
+        </div>
+        <div class="intent-item" data-intent="technical">
+          <span class="intent-dot" style="background:#22c55e"></span> Technical
+        </div>
+        <div class="intent-item" data-intent="shipping">
+          <span class="intent-dot" style="background:#06b6d4"></span> Shipping
+        </div>
+        <div class="intent-item" data-intent="returns">
+          <span class="intent-dot" style="background:#ef4444"></span> Returns
+        </div>
+        <div class="intent-item" data-intent="account">
+          <span class="intent-dot" style="background:#8b5cf6"></span> Account
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Quick Prompts</div>
+      <div class="quick-list">
+        <button class="quick-btn" onclick="injectPrompt('I need help tracking my order')">📦 Track my order</button>
+        <button class="quick-btn" onclick="injectPrompt('I was charged incorrectly on my bill')">💳 Billing issue</button>
+        <button class="quick-btn" onclick="injectPrompt('How do I reset my password?')">🔑 Reset password</button>
+        <button class="quick-btn" onclick="injectPrompt('I want to return a product')">↩️ Start a return</button>
+        <button class="quick-btn" onclick="injectPrompt('My device is not working properly')">🔧 Tech support</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Chat -->
+  <main class="chat-area">
+
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="header-avatar">🤖</div>
+        <div>
+          <div class="header-name">Support Assistant</div>
+          <div class="header-status">Online · Ready to help</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="model-badge" id="modelBadge">Claude Sonnet</span>
+        <button class="hdr-btn" onclick="clearChat()">New Chat</button>
+        <button class="hdr-btn" onclick="exportChat()">Export</button>
+      </div>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🤖</div>
+        <h2>How can I help you today?</h2>
+        <p>I'm your AI support assistant. Ask me about billing, orders, technical issues, returns, or your account.</p>
+        <div class="welcome-chips">
+          <span class="chip" onclick="injectPrompt('What can you help me with?')">👋 What can you do?</span>
+          <span class="chip" onclick="injectPrompt('I have a billing question')">💳 Billing</span>
+          <span class="chip" onclick="injectPrompt('My order hasn\'t arrived yet')">📦 Track order</span>
+          <span class="chip" onclick="injectPrompt('I need technical support')">🔧 Tech help</span>
+          <span class="chip" onclick="injectPrompt('How do I return an item?')">↩️ Returns</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="context-strip" id="contextStrip"></div>
+      <div class="input-row">
+        <textarea
+          id="userInput"
+          placeholder="Type your message…"
+          rows="1"
+          maxlength="1000"
+          oninput="autoResize(this); updateCharCount()"
+          onkeydown="handleKey(event)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-footer">
+        <span>Powered by OpenRouter · Enter to send · Shift+Enter for newline</span>
+        <span class="char-count" id="charCount">0 / 1000</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
